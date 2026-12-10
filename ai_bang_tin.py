@@ -1,6 +1,6 @@
 """Ba hàm tiện ích cho bảng tin, do trợ lý AI viết (Phần C, Mức AI: AI-2).
 
-AI nhắn kèm: "Đã viết xong ba hàm, chạy test_ai_bang_tin.py đều xanh."
+Đã sửa các lỗi trường hợp biên ở remove_all và oldest.
 """
 from bang_tin import NoticeBoard
 
@@ -15,13 +15,17 @@ def remove_all(board, notice_id):
     if board.head is None:
         board.tail = None
         return removed
+
     prev = board.head
     while prev.next is not None:
         if prev.next.value == notice_id:
+            if prev.next is board.tail:
+                board.tail = prev
             prev.next = prev.next.next
             board.size -= 1
             removed += 1
-        prev = prev.next
+        else:
+            prev = prev.next
     return removed
 
 
@@ -38,6 +42,8 @@ def count_with_prefix(board, prefix):
 
 def oldest(board):
     """Trả mã thông báo cũ nhất (ở tail) trong O(1); bảng tin rỗng thì trả None."""
+    if board.tail is None:
+        return None
     return board.tail.value
 
 
