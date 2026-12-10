@@ -34,3 +34,38 @@ def test_count_with_prefix():
 
 def test_oldest():
     assert oldest(chain(["TB3", "TB2", "TB1"])) == "TB1"
+
+
+# --- Các test biên bổ sung (test_em_*) ---
+
+def test_em_remove_all_consecutive_and_tail():
+    board = chain(["TB1", "TB2", "TB2", "TB3", "TB2"])
+    assert remove_all(board, "TB2") == 3
+    assert board.to_text() == "TB1 -> TB3 -> None"
+    assert board.size == 2
+    assert board.tail.value == "TB3"
+
+
+def test_em_remove_all_everything_and_empty():
+    board = chain(["TB1", "TB1"])
+    assert remove_all(board, "TB1") == 2
+    assert board.to_text() == "None"
+    assert board.size == 0
+    assert board.head is None
+    assert board.tail is None
+
+    empty_board = chain([])
+    assert remove_all(empty_board, "TB1") == 0
+    assert empty_board.size == 0
+    assert empty_board.tail is None
+
+
+def test_em_count_with_prefix_all_and_consecutive():
+    board = chain(["KT01", "KT02", "KT03"])
+    assert count_with_prefix(board, "KT") == 3
+    assert count_with_prefix(board, "") == 3
+
+
+def test_em_oldest_empty_and_single():
+    assert oldest(chain([])) is None
+    assert oldest(chain(["TB1"])) == "TB1"
