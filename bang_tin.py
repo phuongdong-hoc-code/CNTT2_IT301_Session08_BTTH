@@ -7,7 +7,7 @@ Chạy thử: python bang_tin.py
 
 class Node:
     def __init__(self, value, next=None):
-        self.value = value          # mã thông báo, ví dụ "TB101"
+        self.value = value
         self.next = next
 
 
@@ -30,12 +30,25 @@ class NoticeBoard:
 
 def post(board, notice_id):
     """Đăng thông báo mới lên đầu bảng tin trong O(1)."""
-    raise NotImplementedError
+    new_node = Node(notice_id, board.head)
+    board.head = new_node
+    if board.tail is None:
+        board.tail = new_node
+    board.size += 1
 
 
 def latest(board, k):
     """Trả list mã của tối đa k thông báo đầu bảng tin, theo thứ tự; không làm đổi bảng tin."""
-    raise NotImplementedError
+    if k <= 0 or board.head is None:
+        return []
+    result = []
+    current = board.head
+    count = 0
+    while current is not None and count < k:
+        result.append(current.value)
+        current = current.next
+        count += 1
+    return result
 
 
 def pin(board, notice_id):
@@ -43,7 +56,23 @@ def pin(board, notice_id):
 
     Thông báo đã ở đầu thì giữ nguyên và trả True. Không tạo node mới.
     """
-    raise NotImplementedError
+    if board.head is None:
+        return False
+    if board.head.value == notice_id:
+        return True
+
+    prev = board.head
+    while prev.next is not None:
+        if prev.next.value == notice_id:
+            target = prev.next
+            prev.next = target.next
+            if target is board.tail:
+                board.tail = prev
+            target.next = board.head
+            board.head = target
+            return True
+        prev = prev.next
+    return False
 
 
 def archive_old(board, keep):
@@ -51,15 +80,42 @@ def archive_old(board, keep):
 
     keep = 0 thì cắt hết; keep lớn hơn hoặc bằng số thông báo thì không cắt gì, trả list rỗng.
     """
-    raise NotImplementedError
+    if keep >= board.size:
+        return []
+
+    archived = []
+    if keep <= 0:
+        current = board.head
+        while current is not None:
+            archived.append(current.value)
+            current = current.next
+        board.head = None
+        board.tail = None
+        board.size = 0
+        return archived
+
+    new_tail = board.head
+    for _ in range(keep - 1):
+        new_tail = new_tail.next
+
+    current = new_tail.next
+    new_tail.next = None
+    board.tail = new_tail
+
+    while current is not None:
+        archived.append(current.value)
+        current = current.next
+
+    board.size = keep
+    return archived
 
 
 # Phần B: ghi Big-O thời gian dạng "O(1)", "O(n)", "O(n²)" (hoặc "O(n^2)"), n là số thông báo trên bảng tin.
 ANSWERS = {
-    "post": "",                 # post của em
-    "pin_xau_nhat": "",         # pin của em, trường hợp xấu nhất
-    "archive_old": "",          # archive_old của em, trường hợp xấu nhất
-    "list_post_dau": "",        # nếu lưu bảng tin bằng list Python, tin mới chèn vào đầu bằng insert(0, notice_id)
+    "post": "O(1)",                 # post của em
+    "pin_xau_nhat": "O(n)",         # pin của em, trường hợp xấu nhất
+    "archive_old": "O(n)",          # archive_old của em, trường hợp xấu nhất
+    "list_post_dau": "O(n)",        # nếu lưu bảng tin bằng list Python, tin mới chèn vào đầu bằng insert(0, notice_id)
 }
 
 
